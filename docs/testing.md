@@ -14,7 +14,9 @@ Rust tests include subprocess checks for CLI help, version, and invalid argument
 
 The terminal suite covers both displays, duration arguments, pause and resume, extensions, phase changes, resizing, quit keys, terminal restoration, saved settings, and completed-work persistence. Windows console interaction is not covered by the Unix PTY suite. Rust unit tests and CLI subprocess tests still run on Windows.
 
-CI also runs `cargo audit` against `Cargo.lock` on pull requests and pushes to main. The required `check` job fails if the vulnerability audit fails. To run it locally, install `cargo-audit` 0.22.1 with `cargo install cargo-audit --version 0.22.1 --locked`.
+CI also runs `cargo audit` against `Cargo.lock` on pull requests and pushes to main. The required `check` job fails if the vulnerability audit fails.
+
+Pull requests that change only documentation, such as Markdown files, skip the build, test, MSRV, and audit jobs. The required `check` job still runs and passes, so these pull requests can be merged without waiting. The `classify` job in `.github/workflows/ci.yml` lists the paths that count as code. Pushes to main always run every job. To run it locally, install `cargo-audit` 0.22.1 with `cargo install cargo-audit --version 0.22.1 --locked`.
 
 ## Performance checks
 
