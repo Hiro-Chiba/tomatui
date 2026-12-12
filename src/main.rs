@@ -1,5 +1,6 @@
 mod app;
 mod cli;
+mod clock;
 mod config;
 mod constants;
 mod minimal;
