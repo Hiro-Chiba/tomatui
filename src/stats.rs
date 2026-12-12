@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use crate::constants::{APP_NAME, DATE_FORMAT, FULL_BLOCK, MINUTES_PER_HOUR};
@@ -75,13 +75,25 @@ fn save_stats_to(path: &Path, stats: &Stats) -> Result<(), Box<dyn Error>> {
 
 /// Writes to a sibling temporary file and renames it into place.
 // A plain fs::write that is cut short leaves a truncated JSON file, and
-// every later load then fails until the user deletes it by hand.
+// every later load then fails until the user deletes it by hand. The
+// symlink is resolved first so a dotfiles link keeps pointing at its
+// target, and the process id keeps two running instances from sharing
+// one temporary file.
 pub(crate) fn write_file_atomically(path: &Path, contents: &str) -> io::Result<()> {
-    let mut temp_name = path.file_name().unwrap_or_default().to_os_string();
-    temp_name.push(".tmp");
-    let temp_path = path.with_file_name(temp_name);
-    fs::write(&temp_path, contents)?;
-    fs::rename(&temp_path, path)
+    let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let mut temp_name = target.file_name().unwrap_or_default().to_os_string();
+    temp_name.push(format!(".{}.tmp", std::process::id()));
+    let temp_path = target.with_file_name(temp_name);
+    let result = (|| {
+        let mut file = fs::File::create(&temp_path)?;
+        file.write_all(contents.as_bytes())?;
+        file.sync_all()?;
+        fs::rename(&temp_path, &target)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp_path);
+    }
+    result
 }
 
 fn record_pomodoro_at(

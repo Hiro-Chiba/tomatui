@@ -225,6 +225,30 @@ mod tests {
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn saving_through_a_symlink_updates_the_linked_file() {
+        let dir = TestDir::new();
+        fs::create_dir_all(&dir.0).unwrap();
+        let real = dir.0.join("dotfiles.json");
+        save_config_to(&real, &Config::default()).unwrap();
+        std::os::unix::fs::symlink(&real, dir.file()).unwrap();
+        let config = Config {
+            work_minutes: 50,
+            ..Config::default()
+        };
+
+        save_config_to(&dir.file(), &config).unwrap();
+
+        assert!(
+            fs::symlink_metadata(dir.file())
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(load_config_from(&real).unwrap(), config);
+    }
+
     #[test]
     fn missing_fields_use_defaults() {
         let config: Config = serde_json::from_str(r#"{"work_minutes":30}"#).unwrap();
