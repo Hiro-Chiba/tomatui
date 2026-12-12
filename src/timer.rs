@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use crate::config::OnEnd;
 use crate::constants::SECONDS_PER_MINUTE;
@@ -39,6 +39,7 @@ pub struct Timer {
     pub paused: bool,
     pub skipped: bool,
     last_tick: Instant,
+    last_wall: SystemTime,
 }
 
 impl Timer {
@@ -53,6 +54,7 @@ impl Timer {
             paused: false,
             skipped: false,
             last_tick: Instant::now(),
+            last_wall: SystemTime::now(),
         }
     }
 
@@ -78,10 +80,15 @@ impl Timer {
     }
 
     pub fn tick(&mut self) -> bool {
-        self.tick_at(Instant::now())
+        self.tick_at(Instant::now(), SystemTime::now())
     }
 
-    fn tick_at(&mut self, now: Instant) -> bool {
+    fn mark_now(&mut self) {
+        self.last_tick = Instant::now();
+        self.last_wall = SystemTime::now();
+    }
+
+    fn tick_at(&mut self, now: Instant, wall_now: SystemTime) -> bool {
         if self.skipped || self.remaining.is_zero() {
             self.remaining = Duration::ZERO;
             return true;
@@ -89,11 +96,18 @@ impl Timer {
 
         if self.paused {
             self.last_tick = now;
+            self.last_wall = wall_now;
             return false;
         }
 
-        let elapsed = now.duration_since(self.last_tick);
+        // Instant stops while macOS sleeps, so a closed laptop would freeze the
+        // timer. The wall clock keeps counting through sleep, but it can jump
+        // backward, so we take whichever clock saw more time pass.
+        let monotonic = now.duration_since(self.last_tick);
+        let wall = wall_now.duration_since(self.last_wall).unwrap_or_default();
+        let elapsed = monotonic.max(wall);
         self.last_tick = now;
+        self.last_wall = wall_now;
 
         if elapsed >= self.remaining {
             self.remaining = Duration::ZERO;
@@ -131,12 +145,12 @@ impl Timer {
             }
         }
         self.skipped = false;
-        self.last_tick = Instant::now();
+        self.mark_now();
     }
 
     pub fn toggle_pause(&mut self) {
         self.paused = !self.paused;
-        self.last_tick = Instant::now();
+        self.mark_now();
     }
 
     pub fn add_minute(&mut self) -> bool {
@@ -170,7 +184,7 @@ impl Timer {
         self.remaining = Duration::from_secs(self.config.work_secs);
         self.total = self.remaining;
         self.skipped = false;
-        self.last_tick = Instant::now();
+        self.mark_now();
     }
 
     pub fn switch_to_break(&mut self) {
@@ -183,7 +197,7 @@ impl Timer {
         }
         self.total = self.remaining;
         self.skipped = false;
-        self.last_tick = Instant::now();
+        self.mark_now();
     }
 
     pub fn progress(&self) -> f64 {
@@ -235,7 +249,7 @@ mod tests {
             timer.next_update_at(start + Duration::from_millis(250)),
             Duration::from_millis(750)
         );
-        timer.tick_at(start + Duration::from_millis(350));
+        timer.tick_at(start + Duration::from_millis(350), timer.last_wall);
         assert_eq!(
             timer.next_update_at(start + Duration::from_millis(500)),
             Duration::from_millis(500)
@@ -320,13 +334,37 @@ mod tests {
         timer.toggle_pause();
         let paused_at = timer.last_tick;
 
-        assert!(!timer.tick_at(paused_at + Duration::from_secs(10)));
+        assert!(!timer.tick_at(paused_at + Duration::from_secs(10), timer.last_wall));
         assert_eq!(timer.remaining, Duration::from_secs(1500));
 
         timer.toggle_pause();
         let resumed_at = timer.last_tick;
-        assert!(!timer.tick_at(resumed_at + Duration::from_secs(1)));
+        assert!(!timer.tick_at(resumed_at + Duration::from_secs(1), timer.last_wall));
         assert_eq!(timer.remaining, Duration::from_secs(1499));
+    }
+
+    #[test]
+    fn time_asleep_counts_toward_the_running_phase() {
+        let mut timer = Timer::new(test_config());
+        let (tick, wall) = (timer.last_tick, timer.last_wall);
+
+        assert!(!timer.tick_at(
+            tick + Duration::from_secs(1),
+            wall + Duration::from_secs(600)
+        ));
+        assert_eq!(timer.remaining, Duration::from_secs(900));
+    }
+
+    #[test]
+    fn wall_clock_moving_backward_does_not_stop_the_timer() {
+        let mut timer = Timer::new(test_config());
+        let (tick, wall) = (timer.last_tick, timer.last_wall);
+
+        assert!(!timer.tick_at(
+            tick + Duration::from_secs(5),
+            wall - Duration::from_secs(3600)
+        ));
+        assert_eq!(timer.remaining, Duration::from_secs(1495));
     }
 
     #[test]
@@ -335,7 +373,7 @@ mod tests {
         timer.remaining = Duration::from_secs(2);
         let started_at = timer.last_tick;
 
-        assert!(timer.tick_at(started_at + Duration::from_secs(2)));
+        assert!(timer.tick_at(started_at + Duration::from_secs(2), timer.last_wall));
         assert!(timer.remaining.is_zero());
     }
 
