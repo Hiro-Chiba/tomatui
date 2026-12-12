@@ -98,7 +98,7 @@ impl Timer {
 
         if elapsed >= self.remaining {
             self.remaining = Duration::ZERO;
-            return true; // phase complete
+            return true;
         }
 
         self.remaining = self.remaining.saturating_sub(elapsed);
@@ -265,8 +265,8 @@ mod tests {
     #[test]
     fn test_advance_break_to_work_increments_session() {
         let mut timer = Timer::new(test_config());
-        timer.advance_phase(); // Work -> Break
-        timer.advance_phase(); // Break -> Work (session 2)
+        timer.advance_phase();
+        timer.advance_phase();
         assert_eq!(timer.phase, Phase::Work);
         assert_eq!(timer.current_session, 2);
     }
@@ -274,15 +274,14 @@ mod tests {
     #[test]
     fn test_advance_last_session_to_long_break() {
         let mut timer = Timer::new(test_config());
-        // Advance to session 4
         for _ in 0..3 {
-            timer.advance_phase(); // Work -> Break
-            timer.advance_phase(); // Break -> Work
+            timer.advance_phase();
+            timer.advance_phase();
         }
         assert_eq!(timer.current_session, 4);
         assert_eq!(timer.phase, Phase::Work);
 
-        timer.advance_phase(); // Work -> LongBreak (session 4)
+        timer.advance_phase();
         assert_eq!(timer.phase, Phase::LongBreak);
         assert_eq!(timer.remaining, Duration::from_secs(900));
     }
@@ -294,8 +293,8 @@ mod tests {
             timer.advance_phase();
             timer.advance_phase();
         }
-        timer.advance_phase(); // -> LongBreak
-        timer.advance_phase(); // -> Work (session 1)
+        timer.advance_phase();
+        timer.advance_phase();
         assert_eq!(timer.phase, Phase::Work);
         assert_eq!(timer.current_session, 1);
     }
@@ -400,7 +399,7 @@ mod tests {
     #[test]
     fn test_progress_with_half_remaining() {
         let mut timer = Timer::new(test_config());
-        timer.remaining = Duration::from_secs(750); // half of 1500
+        timer.remaining = Duration::from_secs(750);
         assert!((timer.progress() - 0.5).abs() < 0.01);
     }
 
