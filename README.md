@@ -6,8 +6,10 @@
 
 [![Latest release](https://img.shields.io/github/v/release/Hiro-Chiba/tomatui?label=release)](https://github.com/Hiro-Chiba/tomatui/releases/latest)
 [![Crates.io](https://img.shields.io/crates/v/tomatui)](https://crates.io/crates/tomatui)
+[![Downloads](https://img.shields.io/crates/d/tomatui)](https://crates.io/crates/tomatui)
 [![CI](https://github.com/Hiro-Chiba/tomatui/actions/workflows/ci.yml/badge.svg)](https://github.com/Hiro-Chiba/tomatui/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MSRV](https://img.shields.io/crates/msrv/tomatui)](Cargo.toml)
 
 A terminal Pomodoro timer with a big clock, one-line mode, and local focus history.
 
