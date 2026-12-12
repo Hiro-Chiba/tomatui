@@ -25,6 +25,8 @@ Tomatui follows [Semantic Versioning](https://semver.org/). While the version st
 
 Updating the development toolchain in `rust-toolchain.toml` does not affect users and does not need a release on its own. Move it only to a stable Rust release that came out at least seven days earlier, so that point releases fixing early regressions have time to appear.
 
+Dependabot follows the same seven-day rule. Each month it proposes crate, GitHub Actions, and toolchain updates that are at least seven days old, as described in `.github/dependabot.yml`. Security updates for crates are not delayed and arrive as soon as an advisory is published.
+
 ## Release process
 
 README and documentation edits alone do not warrant a release. Merge those changes to main and include them in the next release with runtime fixes or improvements. Run the checks in [Testing](testing.md), including terminal E2E, before tagging. Both CI and the release workflow run the terminal suite on Linux and macOS.
