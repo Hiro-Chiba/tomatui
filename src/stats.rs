@@ -69,8 +69,19 @@ fn save_stats_to(path: &Path, stats: &Stats) -> Result<(), Box<dyn Error>> {
         fs::create_dir_all(parent)?;
     }
     let json = serde_json::to_string_pretty(stats)?;
-    fs::write(path, json)?;
+    write_file_atomically(path, &json)?;
     Ok(())
+}
+
+/// Writes to a sibling temporary file and renames it into place.
+// A plain fs::write that is cut short leaves a truncated JSON file, and
+// every later load then fails until the user deletes it by hand.
+pub(crate) fn write_file_atomically(path: &Path, contents: &str) -> io::Result<()> {
+    let mut temp_name = path.file_name().unwrap_or_default().to_os_string();
+    temp_name.push(".tmp");
+    let temp_path = path.with_file_name(temp_name);
+    fs::write(&temp_path, contents)?;
+    fs::rename(&temp_path, path)
 }
 
 fn record_pomodoro_at(
