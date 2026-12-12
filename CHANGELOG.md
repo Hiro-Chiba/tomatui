@@ -4,6 +4,22 @@ Notable changes to Tomatui are recorded here.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-12
+
+### Fixed
+
+- Kept the timer running while the computer sleeps on macOS and Linux. Closing a laptop lid used to pause the current phase until the computer woke up. Changing the system clock does not affect the timer.
+- Saved settings and statistics through a temporary file, so a crash, power loss, or full disk during a save no longer leaves a broken file that blocks later sessions. Symlinked settings files, such as ones managed in a dotfiles repository, keep pointing at their target.
+
+### Security
+
+- Updated serde_json to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650, and RUSTSEC-2026-0659.
+
+### Changed
+
+- Updated the development and release toolchain to Rust 1.100.1. The minimum supported Rust version stays at 1.93.
+- Documented how release versions are chosen.
+
 ## [0.2.2] - 2026-09-28
 
 ### Added
@@ -119,3 +135,5 @@ Notable changes to Tomatui are recorded here.
 [0.2.1]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.1
 
 [0.2.2]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.2
+
+[0.2.3]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.3
