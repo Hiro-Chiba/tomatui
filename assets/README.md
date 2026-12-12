@@ -9,7 +9,6 @@ vhs assets/demo.tape
 vhs assets/minimal.tape
 python3 assets/shorten-demos.py
 vhs assets/stats.tape
-vhs assets/long-break.tape
 ```
 
 The timer tapes expect saved settings with one minute of work, one minute of rest, four sessions, and `on_end` set to `ask`. Back up existing settings before preparing this recording configuration with `tomatui config -w 1 -b 1 -l 15 -s 4 --on-end ask`, and restore them after recording. These are sample preferences, not new application defaults.
