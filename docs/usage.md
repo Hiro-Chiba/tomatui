@@ -59,7 +59,7 @@ tomatui 1h -m    # One hour in one-line mode
 
 ![One-line Tomatui with pause, resume, and a one-minute extension](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/minimal.gif)
 
-A four-second demo using the same saved settings, with waiting time skipped. [Watch the MP4](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/minimal.mp4).
+A four-second demo with waiting time skipped. [Watch the MP4](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/minimal.mp4).
 
 ## Take the next break on your terms
 
@@ -130,13 +130,7 @@ Notification assets are embedded in the binary and saved under `tomatui/notifica
 <details>
 <summary>Development</summary>
 
-See [architecture](architecture.md) for timer and storage behavior, and [releasing](releasing.md) for the release process. CI also checks the minimum Rust version declared in `Cargo.toml`. See [recording the demos](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/README.md) to reproduce the GIFs and sample statistics.
-
-```bash
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-```
+See [testing](testing.md) for the checks to run before sending a change, [architecture](architecture.md) for timer and storage behavior, and [releasing](releasing.md) for the release process. CI also checks the minimum Rust version declared in `Cargo.toml`. See [recording the demos](../assets/README.md) to reproduce the GIFs and sample statistics.
 
 </details>
 

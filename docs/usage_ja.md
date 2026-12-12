@@ -59,7 +59,7 @@ tomatui 1h -m    # 1行表示で1時間作業
 
 ![一時停止・再開・1分延長を行う Tomatui の1行表示](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/minimal.gif)
 
-上と同じ撮影用設定で、待ち時間を省略した約4秒のデモです。[MP4で見る](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/minimal.mp4)。
+待ち時間を省略した約4秒のデモです。[MP4で見る](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/minimal.mp4)。
 
 ## 次の休憩は、自分のタイミングで
 
@@ -130,13 +130,7 @@ macOS 11以降・Linux・Windows 10/11では、同梱したドット絵のトマ
 <details>
 <summary>開発</summary>
 
-タイマーや保存の仕組みは[設計](architecture.md)、公開手順は[リリース](releasing.md)を参照してください。CIでは`Cargo.toml`に記載した最低対応Rustバージョンも確認します。GIFとサンプル統計画像の再生成手順は[デモの撮影方法](https://raw.githubusercontent.com/Hiro-Chiba/tomatui/main/assets/README.md)にあります。
-
-```bash
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-```
+変更を送る前に実行するチェックは[テスト手順](testing.md)、タイマーや保存の仕組みは[設計](architecture.md)、公開手順は[リリース](releasing.md)を参照してください。CIでは`Cargo.toml`に記載した最低対応Rustバージョンも確認します。GIFとサンプル統計画像の再生成手順は[デモの撮影方法](../assets/README.md)にあります。
 
 </details>
 

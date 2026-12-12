@@ -9,6 +9,7 @@ Tomatui is a small terminal Pomodoro timer written in Rust. It provides a full T
 - [Architecture](docs/architecture.md)
 - [Releasing](docs/releasing.md)
 - [Testing](docs/testing.md)
+- [User guide](docs/usage.md) and its [Japanese version](docs/usage_ja.md)
 
 ## Rules
 
