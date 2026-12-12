@@ -6,6 +6,8 @@ Tomatui is a single binary. `Timer` owns the phase and countdown state, while `A
 
 The timer starts in Work at session 1. A completed Work phase enters Break, or Long Break when the configured session count has been reached. Break increments the session count before returning to Work. Long Break resets the session count to 1 before returning to Work.
 
+Elapsed time comes from `src/clock.rs`, a monotonic clock that keeps counting while the computer sleeps on macOS and Linux. Other platforms, and systems where that clock is unavailable, fall back to `std::time::Instant`.
+
 Pause stops elapsed time from being applied until resume. Skip ends the current phase without recording a completed Work session. The `w` and `b` keys switch directly to Work and the appropriate break phase.
 
 The `on_end` setting chooses what follows a natural completion. `start` advances immediately and remains the default for compatibility with existing JSON files. `ask` keeps the completed phase at zero until Enter or `s` advances. `quit` exits after that phase. Completion is recorded and announced only once. Skips bypass the end action and preserve pause state.
@@ -14,7 +16,7 @@ The `+` and Up keys add one minute to the remaining and total phase duration, in
 
 ## Persistence
 
-Configuration is stored as JSON in the OS config directory. Statistics are stored separately as JSON in the OS data directory. Missing files use defaults. A naturally completed Work phase records one pomodoro and its total planned duration, including added minutes. Skipped phases and manual phase switches do not record work. A per-run completion summary also counts finished work when persistence fails and reports how many sessions were not saved. The UI exposes the persistence error without writing into the active terminal display.
+Configuration is stored as JSON in the OS config directory. Statistics are stored separately as JSON in the OS data directory. Missing files use defaults. Both files are saved by writing a temporary file beside the target and renaming it into place, so an interrupted save cannot leave a truncated file. On Windows, if another program holds the file open and the rename is refused, the file is written in place instead so that finished work is not lost. A symlinked file is resolved first, so the link keeps pointing at its target. A naturally completed Work phase records one pomodoro and its total planned duration, including added minutes. Skipped phases and manual phase switches do not record work. A per-run completion summary also counts finished work when persistence fails and reports how many sessions were not saved. The UI exposes the persistence error without writing into the active terminal display.
 
 ## Display colors
 
