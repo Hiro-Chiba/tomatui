@@ -282,9 +282,7 @@ mod tests {
         let mut app = test_app();
         let initial_pomos = app.cached_stats.0;
         app.on_key('s');
-        // Simulate tick detecting phase complete
         assert!(app.tick_with(|_| panic!("skip must not record"), |_| {}));
-        // cached_stats should not have incremented
         assert_eq!(app.cached_stats.0, initial_pomos);
     }
 

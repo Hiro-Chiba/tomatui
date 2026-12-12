@@ -308,10 +308,8 @@ mod tests {
         stats.record("2026-03-07", 25);
         stats.record("2026-03-07", 25);
 
-        // Next day has no records
         assert_eq!(stats.get_day("2026-03-08"), (0, 0));
 
-        // Original day still intact
         assert_eq!(stats.get_day("2026-03-07"), (2, 50));
     }
 
