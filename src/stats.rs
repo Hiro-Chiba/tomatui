@@ -80,7 +80,7 @@ fn save_stats_to(path: &Path, stats: &Stats) -> Result<(), Box<dyn Error>> {
 // target, and the process id keeps two running instances from sharing
 // one temporary file.
 pub(crate) fn write_file_atomically(path: &Path, contents: &str) -> io::Result<()> {
-    let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let target = resolve_symlink(path);
     let mut temp_name = target.file_name().unwrap_or_default().to_os_string();
     temp_name.push(format!(".{}.tmp", std::process::id()));
     let temp_path = target.with_file_name(temp_name);
@@ -93,7 +93,27 @@ pub(crate) fn write_file_atomically(path: &Path, contents: &str) -> io::Result<(
     if result.is_err() {
         let _ = fs::remove_file(&temp_path);
     }
+    // Windows refuses to rename over a file another program holds open,
+    // such as an editor or a virus scanner. Losing a finished Pomodoro is
+    // worse than the small risk of a torn write, so we write in place.
+    #[cfg(windows)]
+    if matches!(&result, Err(error) if error.kind() == io::ErrorKind::PermissionDenied) {
+        return fs::write(&target, contents);
+    }
     result
+}
+
+fn resolve_symlink(path: &Path) -> PathBuf {
+    if let Ok(resolved) = fs::canonicalize(path) {
+        return resolved;
+    }
+    // canonicalize fails when the link exists but its target does not yet.
+    match fs::read_link(path) {
+        Ok(target) => path
+            .parent()
+            .map_or_else(|| target.clone(), |parent| parent.join(&target)),
+        Err(_) => path.to_path_buf(),
+    }
 }
 
 fn record_pomodoro_at(
