@@ -6,7 +6,6 @@ authors = ["Hiro-Chiba"]
 description = "Terminal Pomodoro timer with TUI, minimal mode, and stats tracking"
 license = "MIT"
 repository = "https://github.com/Hiro-Chiba/tomatui"
-homepage = "https://github.com/Hiro-Chiba/tomatui"
 readme = "README.md"
 keywords = ["pomodoro", "timer", "tui", "productivity", "terminal"]
 categories = ["command-line-utilities"]
