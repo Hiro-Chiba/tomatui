@@ -5,6 +5,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::constants::{APP_DISPLAY_NAME, APP_NAME, SECONDS_PER_MINUTE};
+use crate::stats::write_file_atomically;
 use crate::timer::TimerConfig;
 
 const CONFIG_FILE_NAME: &str = "config.json";
@@ -121,7 +122,7 @@ fn save_config_to(path: &Path, config: &Config) -> Result<(), Box<dyn Error>> {
         fs::create_dir_all(parent)?;
     }
     let json = serde_json::to_string_pretty(config)?;
-    fs::write(path, json)?;
+    write_file_atomically(path, &json)?;
     Ok(())
 }
 
@@ -207,6 +208,66 @@ mod tests {
 
         save_config_to(&dir.file(), &config).unwrap();
         assert_eq!(load_config_from(&dir.file()).unwrap(), config);
+    }
+
+    #[test]
+    fn saving_replaces_the_file_without_leaving_a_temporary_file() {
+        let dir = TestDir::new();
+        save_config_to(&dir.file(), &Config::default()).unwrap();
+        let config = Config {
+            work_minutes: 50,
+            ..Config::default()
+        };
+
+        save_config_to(&dir.file(), &config).unwrap();
+
+        assert_eq!(load_config_from(&dir.file()).unwrap(), config);
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn saving_through_a_symlink_updates_the_linked_file() {
+        let dir = TestDir::new();
+        fs::create_dir_all(&dir.0).unwrap();
+        let real = dir.0.join("dotfiles.json");
+        save_config_to(&real, &Config::default()).unwrap();
+        std::os::unix::fs::symlink(&real, dir.file()).unwrap();
+        let config = Config {
+            work_minutes: 50,
+            ..Config::default()
+        };
+
+        save_config_to(&dir.file(), &config).unwrap();
+
+        assert!(
+            fs::symlink_metadata(dir.file())
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(load_config_from(&real).unwrap(), config);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn saving_through_a_dangling_symlink_creates_the_linked_file() {
+        let dir = TestDir::new();
+        fs::create_dir_all(&dir.0).unwrap();
+        std::os::unix::fs::symlink("dotfiles.json", dir.file()).unwrap();
+
+        save_config_to(&dir.file(), &Config::default()).unwrap();
+
+        assert!(
+            fs::symlink_metadata(dir.file())
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(
+            load_config_from(&dir.0.join("dotfiles.json")).unwrap(),
+            Config::default()
+        );
     }
 
     #[test]

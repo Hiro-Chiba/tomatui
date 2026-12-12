@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use crate::constants::{APP_NAME, DATE_FORMAT, FULL_BLOCK, MINUTES_PER_HOUR};
@@ -69,8 +69,51 @@ fn save_stats_to(path: &Path, stats: &Stats) -> Result<(), Box<dyn Error>> {
         fs::create_dir_all(parent)?;
     }
     let json = serde_json::to_string_pretty(stats)?;
-    fs::write(path, json)?;
+    write_file_atomically(path, &json)?;
     Ok(())
+}
+
+/// Writes to a sibling temporary file and renames it into place.
+// A plain fs::write that is cut short leaves a truncated JSON file, and
+// every later load then fails until the user deletes it by hand. The
+// symlink is resolved first so a dotfiles link keeps pointing at its
+// target, and the process id keeps two running instances from sharing
+// one temporary file.
+pub(crate) fn write_file_atomically(path: &Path, contents: &str) -> io::Result<()> {
+    let target = resolve_symlink(path);
+    let mut temp_name = target.file_name().unwrap_or_default().to_os_string();
+    temp_name.push(format!(".{}.tmp", std::process::id()));
+    let temp_path = target.with_file_name(temp_name);
+    let result = (|| {
+        let mut file = fs::File::create(&temp_path)?;
+        file.write_all(contents.as_bytes())?;
+        file.sync_all()?;
+        fs::rename(&temp_path, &target)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp_path);
+    }
+    // Windows refuses to rename over a file another program holds open,
+    // such as an editor or a virus scanner. Losing a finished Pomodoro is
+    // worse than the small risk of a torn write, so we write in place.
+    #[cfg(windows)]
+    if matches!(&result, Err(error) if error.kind() == io::ErrorKind::PermissionDenied) {
+        return fs::write(&target, contents);
+    }
+    result
+}
+
+fn resolve_symlink(path: &Path) -> PathBuf {
+    if let Ok(resolved) = fs::canonicalize(path) {
+        return resolved;
+    }
+    // canonicalize fails when the link exists but its target does not yet.
+    match fs::read_link(path) {
+        Ok(target) => path
+            .parent()
+            .map_or_else(|| target.clone(), |parent| parent.join(&target)),
+        Err(_) => path.to_path_buf(),
+    }
 }
 
 fn record_pomodoro_at(
