@@ -15,6 +15,16 @@ In the `tomatui` settings on crates.io, add a GitHub trusted publisher with thes
 
 This setup gives the workflow a short-lived publishing token and avoids storing a crates.io token in GitHub Secrets.
 
+## Choosing the version
+
+Tomatui follows [Semantic Versioning](https://semver.org/). While the version starts with `0.`, Cargo treats the middle number as the breaking one, so a change that breaks existing use bumps `0.Y.0` and everything else bumps the patch.
+
+- **Patch** (`x.y.Z`) fixes bugs and updates dependencies, including security fixes. A fix that changes visible behavior is still a patch when the old behavior was a bug, such as the timer stopping while the computer sleeps.
+- **Minor** (`x.Y.0`) adds features or raises the minimum supported Rust version in `Cargo.toml`.
+- **Major** (`X.0.0`) removes or changes flags, keys, settings, or saved data that worked before. The changelog explains how to upgrade.
+
+Updating the development toolchain in `rust-toolchain.toml` does not affect users and does not need a release on its own. Move it only to a stable Rust release that came out at least seven days earlier, so that point releases fixing early regressions have time to appear.
+
 ## Release process
 
 README and documentation edits alone do not warrant a release. Merge those changes to main and include them in the next release with runtime fixes or improvements. Run the checks in [Testing](testing.md), including terminal E2E, before tagging. Both CI and the release workflow run the terminal suite on Linux and macOS.
