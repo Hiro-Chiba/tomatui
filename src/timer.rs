@@ -1,5 +1,6 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use crate::clock;
 use crate::config::OnEnd;
 use crate::constants::SECONDS_PER_MINUTE;
 
@@ -38,7 +39,7 @@ pub struct Timer {
     pub total: Duration,
     pub paused: bool,
     pub skipped: bool,
-    last_tick: Instant,
+    last_tick: Duration,
 }
 
 impl Timer {
@@ -52,16 +53,16 @@ impl Timer {
             total: duration,
             paused: false,
             skipped: false,
-            last_tick: Instant::now(),
+            last_tick: clock::now(),
         }
     }
 
     /// Wait only until the next visible second changes. Input wakes the poll early.
     pub fn next_update_in(&self) -> Duration {
-        self.next_update_at(Instant::now())
+        self.next_update_at(clock::now())
     }
 
-    fn next_update_at(&self, now: Instant) -> Duration {
+    fn next_update_at(&self, now: Duration) -> Duration {
         if self.skipped || self.remaining.is_zero() {
             return Duration::ZERO;
         }
@@ -74,14 +75,14 @@ impl Timer {
         } else {
             Duration::from_nanos(u64::from(nanos))
         };
-        boundary.saturating_sub(now.saturating_duration_since(self.last_tick))
+        boundary.saturating_sub(now.saturating_sub(self.last_tick))
     }
 
     pub fn tick(&mut self) -> bool {
-        self.tick_at(Instant::now())
+        self.tick_at(clock::now())
     }
 
-    fn tick_at(&mut self, now: Instant) -> bool {
+    fn tick_at(&mut self, now: Duration) -> bool {
         if self.skipped || self.remaining.is_zero() {
             self.remaining = Duration::ZERO;
             return true;
@@ -92,7 +93,7 @@ impl Timer {
             return false;
         }
 
-        let elapsed = now.duration_since(self.last_tick);
+        let elapsed = now.saturating_sub(self.last_tick);
         self.last_tick = now;
 
         if elapsed >= self.remaining {
@@ -131,12 +132,12 @@ impl Timer {
             }
         }
         self.skipped = false;
-        self.last_tick = Instant::now();
+        self.last_tick = clock::now();
     }
 
     pub fn toggle_pause(&mut self) {
         self.paused = !self.paused;
-        self.last_tick = Instant::now();
+        self.last_tick = clock::now();
     }
 
     pub fn add_minute(&mut self) -> bool {
@@ -170,7 +171,7 @@ impl Timer {
         self.remaining = Duration::from_secs(self.config.work_secs);
         self.total = self.remaining;
         self.skipped = false;
-        self.last_tick = Instant::now();
+        self.last_tick = clock::now();
     }
 
     pub fn switch_to_break(&mut self) {
@@ -183,7 +184,7 @@ impl Timer {
         }
         self.total = self.remaining;
         self.skipped = false;
-        self.last_tick = Instant::now();
+        self.last_tick = clock::now();
     }
 
     pub fn progress(&self) -> f64 {
