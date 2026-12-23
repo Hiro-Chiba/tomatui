@@ -1,6 +1,6 @@
 [package]
 name = "tomatui"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2024"
 authors = ["Hiro-Chiba"]
 description = "Terminal Pomodoro timer with TUI, minimal mode, and stats tracking"
@@ -19,7 +19,7 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm",
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dirs = "7"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+jiff = { version = "1", default-features = false, features = ["std", "tz-system", "tzdb-bundle-platform", "tzdb-concatenated", "tzdb-zoneinfo"] }
 tui-big-text = "0.8"
 
 [target.'cfg(any(target_os = "macos", target_os = "linux", target_os = "android"))'.dependencies]

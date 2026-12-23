@@ -192,7 +192,7 @@ impl App {
     fn fetch_today_stats() -> (u32, u64) {
         match crate::stats::load_stats() {
             Ok(stats) => {
-                let today = chrono::Local::now().format(DATE_FORMAT).to_string();
+                let today = jiff::ZonedDateTime::now().strftime(DATE_FORMAT).to_string();
                 stats.get_day(&today)
             }
             Err(e) => {
