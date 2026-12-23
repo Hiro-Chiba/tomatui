@@ -4,6 +4,12 @@ Notable changes to Tomatui are recorded here.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-24
+
+### Security
+
+- Updated rustix to 1.1.6 for RUSTSEC-2026-0486.
+
 ### Changed
 
 - Replaced the unmaintained chrono crate with jiff for local dates. The statistics file and its date format stay the same.
@@ -127,7 +133,8 @@ Notable changes to Tomatui are recorded here.
 
 - Initial crates.io release.
 
-[Unreleased]: https://github.com/Hiro-Chiba/tomatui/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/Hiro-Chiba/tomatui/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.4
 [0.2.3]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.3
 [0.2.2]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Hiro-Chiba/tomatui/releases/tag/v0.2.1
