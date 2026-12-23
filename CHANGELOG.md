@@ -4,6 +4,10 @@ Notable changes to Tomatui are recorded here.
 
 ## [Unreleased]
 
+### Changed
+
+- Replaced the unmaintained chrono crate with jiff for local dates. The statistics file and its date format stay the same.
+
 ## [0.2.3] - 2026-12-12
 
 ### Fixed

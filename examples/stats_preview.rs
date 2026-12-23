@@ -7,12 +7,14 @@ mod constants;
 #[path = "../src/stats.rs"]
 mod stats;
 
+use jiff::ToSpan;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let today = chrono::NaiveDate::from_ymd_opt(2026, 9, 16).unwrap();
+    let today = jiff::civil::date(2026, 9, 16);
     let mut history = stats::Stats::default();
     for (offset, count) in [4, 6, 3, 0, 5, 2, 4].into_iter().enumerate() {
-        let date = (today - chrono::Days::new(offset as u64))
-            .format("%Y-%m-%d")
+        let date = (today - (offset as i64).days())
+            .strftime("%Y-%m-%d")
             .to_string();
         for _ in 0..count {
             history.record(&date, 25);

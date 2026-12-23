@@ -1,4 +1,5 @@
-use chrono::{Days, Local, NaiveDate};
+use jiff::civil::Date;
+use jiff::{ToSpan, ZonedDateTime};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -133,13 +134,13 @@ pub fn load_stats() -> Result<Stats, Box<dyn Error>> {
 }
 
 pub fn record_pomodoro(work_minutes: u64) -> Result<(u32, u64), Box<dyn Error>> {
-    let today = Local::now().format(DATE_FORMAT).to_string();
+    let today = ZonedDateTime::now().strftime(DATE_FORMAT).to_string();
     record_pomodoro_at(&stats_path(), &today, work_minutes)
 }
 
 pub fn print_today() -> Result<(), Box<dyn Error>> {
     let stats = load_stats()?;
-    let today = Local::now().format(DATE_FORMAT).to_string();
+    let today = ZonedDateTime::now().strftime(DATE_FORMAT).to_string();
     let (pomos, minutes) = stats.get_day(&today);
     let h = minutes / MINUTES_PER_HOUR;
     let m = minutes % MINUTES_PER_HOUR;
@@ -176,12 +177,12 @@ pub fn print_summary() -> Result<(), Box<dyn Error>> {
 
 pub fn print_history(days: u32) -> Result<(), Box<dyn Error>> {
     let stats = load_stats()?;
-    let today = Local::now().date_naive();
+    let today = ZonedDateTime::now().date();
     print_history_for(&stats, today, days)
 }
 
 /// Render a history for an explicit date and dataset, including preview fixtures.
-pub fn print_history_for(stats: &Stats, today: NaiveDate, days: u32) -> Result<(), Box<dyn Error>> {
+pub fn print_history_for(stats: &Stats, today: Date, days: u32) -> Result<(), Box<dyn Error>> {
     println!("\n  Pomodoro History (last {} days)", days);
     println!("  {}", "-".repeat(HISTORY_SEPARATOR_WIDTH));
 
@@ -189,7 +190,7 @@ pub fn print_history_for(stats: &Stats, today: NaiveDate, days: u32) -> Result<(
     let mut period_minutes = 0u64;
 
     for i in 0..days {
-        let date = history_date(today, i)?.format(DATE_FORMAT).to_string();
+        let date = history_date(today, i)?.strftime(DATE_FORMAT).to_string();
         let label = if i == 0 {
             "Today".to_string()
         } else if i == 1 {
@@ -223,10 +224,10 @@ pub fn print_history_for(stats: &Stats, today: NaiveDate, days: u32) -> Result<(
     Ok(())
 }
 
-fn history_date(today: NaiveDate, days_ago: u32) -> io::Result<NaiveDate> {
+fn history_date(today: Date, days_ago: u32) -> io::Result<Date> {
     today
-        .checked_sub_days(Days::new(u64::from(days_ago)))
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "history range is too large"))
+        .checked_sub(i64::from(days_ago).days())
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "history range is too large"))
 }
 
 pub fn clear_stats() -> Result<(), Box<dyn Error>> {
@@ -367,10 +368,10 @@ mod tests {
 
     #[test]
     fn history_dates_use_calendar_days() {
-        let march_first = NaiveDate::from_ymd_opt(2024, 3, 1).unwrap();
+        let march_first = Date::constant(2024, 3, 1);
         assert_eq!(
             history_date(march_first, 1).unwrap(),
-            NaiveDate::from_ymd_opt(2024, 2, 29).unwrap()
+            Date::constant(2024, 2, 29)
         );
     }
 }
