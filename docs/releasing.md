@@ -15,6 +15,12 @@ In the `tomatui` settings on crates.io, add a GitHub trusted publisher with thes
 
 This setup gives the workflow a short-lived publishing token and avoids storing a crates.io token in GitHub Secrets.
 
+The workflows keep to these rules.
+
+- Code of dependencies, such as build scripts, never runs in a job that can publish or write. The package is built and checked in `verify`, and `publish-crate` only uploads it.
+- Actions are pinned to a commit, because a tag can be moved. Dependabot updates the commit and the version beside it.
+- The token of the checkout is not left on disk for later steps.
+
 ## Choosing the version
 
 Tomatui follows [Semantic Versioning](https://semver.org/). While the version starts with `0.`, Cargo treats the middle number as the breaking one, so a change that breaks existing use bumps `0.Y.0` and everything else bumps the patch.
