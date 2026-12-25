@@ -24,7 +24,7 @@ jobs:
       - name: Detect changes that affect the build
         id: filter
         if: github.event_name == 'pull_request'
-        uses: dorny/paths-filter@v4
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           # Everything the crate, its tests, or the build script reads. A
           # change to this workflow runs every check as a canary.
@@ -58,7 +58,9 @@ jobs:
             label: Windows
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: rustup toolchain install --no-self-update
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
@@ -74,7 +76,9 @@ jobs:
     if: needs.classify.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Read minimum Rust version
         id: msrv
         shell: bash
@@ -91,7 +95,9 @@ jobs:
     if: needs.classify.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: rustup toolchain install --no-self-update
       - run: cargo install cargo-audit --version 0.22.1 --locked
       - run: cargo audit
